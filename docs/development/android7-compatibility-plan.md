@@ -1,6 +1,7 @@
 # Android 7 compatibility plan
 
-- Status: approved; implementation in progress
+- Status: implementation committed; build and device verification pending
+- Implementation commit: `fea3fcc3052b732e1910d0181c655210fac2cb07`
 - Date: 2026-12-02
 - Base branch: `main`
 - Base commit: `99514018f125fed15fa3c1c6b88d1900a32940b8`
