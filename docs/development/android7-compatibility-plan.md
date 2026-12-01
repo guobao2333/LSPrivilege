@@ -19,6 +19,7 @@ The initial target remains arm64-v8a. Android 5/API 21 and 32-bit ARM are explic
 - The adaptive launcher icon was previously placed in unqualified `mipmap-anydpi/`, although this resource type requires API 26.
 - The app directly references `WindowInsetsController` (API 30).
 - The app directly references `MediaStore.Downloads` and `MediaStore.MediaColumns.RELATIVE_PATH` (API 29).
+- SoC identification currently reads only the API-31 `ro.soc.manufacturer` / `ro.soc.model` properties and has no fallback for legacy MediaTek properties.
 - The C++ native executable is built with Android API 35 by `src/Makefile`.
 - The Rust Android extractor is linked through `aarch64-linux-android34-clang` in the root Gradle build.
 - The app currently packages only `arm64-v8a`.
@@ -50,8 +51,14 @@ The initial target remains arm64-v8a. Android 5/API 21 and 32-bit ARM are explic
 - For API 24–28, export profile documents into app-specific external files (or internal files when external storage is unavailable) and expose them through AndroidX `FileProvider`. Keep the current MediaStore URI path on API 29+.
 - Declare a non-exported FileProvider with explicit read grants and narrowly scoped paths.
 
-### 3.4 Tests
+### 3.4 SoC identification
 
+- Keep the API-31 standard `ro.soc.manufacturer` / `ro.soc.model` properties as the preferred source.
+- When those properties are absent, fall back to `ro.hardware.chipname`, `ro.chipname`, `ro.vendor.mediatek.platform`, `ro.mediatek.platform`, `ro.board.platform`, and `ro.product.board`. Format only recognized MediaTek platform identifiers as `MediaTek MTxxxx`; do not treat arbitrary board/hardware codenames as SoC models.
+
+### 3.5 Tests
+
+- Add plain unit tests for standard-property precedence, legacy MediaTek properties, vendor property namespaces, and unknown values.
 - Add Robolectric coverage for the API 24 debug-log fallback and FileProvider export path.
 - Add/retain an API 29+ test for the MediaStore branch where the available Robolectric environment permits it.
 - Do not modify the native exploit implementation or kernel profiles.
@@ -73,7 +80,8 @@ Expected implementation scope:
 9. New `app/src/main/kotlin/org/lsposed/lsprivilege/data/MediaStoreCompat.kt`
 10. `app/src/main/AndroidManifest.xml`
 11. New `app/src/main/res/xml/file_paths.xml`
-12. New API-compatibility unit tests under `app/src/test/kotlin/org/lsposed/lsprivilege/data/`
+12. New `app/src/main/kotlin/org/lsposed/lsprivilege/data/SocNameResolver.kt`
+13. New API-compatibility unit tests under `app/src/test/kotlin/org/lsposed/lsprivilege/data/`, including `SocNameResolverTest.kt`
 
 This batch may add a narrowly scoped README requirement note after verification, but it will not update the supported-kernel/device list.
 
@@ -117,12 +125,13 @@ This batch may add a narrowly scoped README requirement note after verification,
 
 The Android 7 device gate is required before stating that Android 7 is fully supported. If no API 24 device/emulator is available, report the result as build-level compatibility only.
 
-## 9. Build findings and correction record
+## 9. Build and device findings
 
 - First GitHub Actions run: `Build`, run `46715103285`.
 - `Test extractor` and `Build LSPrivilege binary` passed; APK resource processing failed at `:app:processReleaseResources`.
 - Cause: `mipmap-anydpi/ic_launcher.xml` declared `<adaptive-icon>` without an API-26 resource qualifier while the minimum SDK is API 24.
 - Correction: constrain the adaptive icon to `mipmap-anydpi-v26/` and add a legacy icon fallback for API 24–25. This is a resource-qualifier issue, not a Kotlin, NDK, or native-code failure.
+- Device feedback: the Android 7 device launched, but the SoC field displayed `unknown`. Inspection showed that the implementation queried only API-31 standard properties; legacy MediaTek property fallbacks and unit coverage have been added.
 
 ## 8. Explicit preservation (out of scope)
 

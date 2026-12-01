@@ -1057,10 +1057,8 @@ class AndroidLSPrivilegeRepository(context: Context) : LSPrivilegeRepository {
         ).filter { it.isNotBlank() }.joinToString(" ")
     }
 
-    private fun resolveSocName(): String = listOf(
-        systemProperty("ro.soc.manufacturer"),
-        systemProperty("ro.soc.model"),
-    ).mapNotNull(::validDeviceName).joinToString(" ").ifBlank { "unknown" }
+    private fun resolveSocName(): String =
+        SocNameResolver.resolve(::systemProperty)
 
     private fun firstValidProperty(vararg keys: String): String? = keys.asSequence().firstNotNullOfOrNull { validDeviceName(systemProperty(it)) }
 

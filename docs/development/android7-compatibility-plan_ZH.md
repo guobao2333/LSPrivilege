@@ -19,6 +19,7 @@
 - Launcher 自适应图标原先位于无版本限定的 `mipmap-anydpi/`，而该资源类型要求 API 26。
 - 应用直接调用了 API 30 的 `WindowInsetsController`。
 - 应用直接调用了 API 29 的 `MediaStore.Downloads` 和 `MediaStore.MediaColumns.RELATIVE_PATH`。
+- 芯片识别目前只读取 API 31 的 `ro.soc.manufacturer` / `ro.soc.model`，旧版 MediaTek 属性没有回退路径。
 - `src/Makefile` 当前使用 Android API 35 构建 C++ 原生可执行程序。
 - 根目录 `build.gradle.kts` 当前通过 `aarch64-linux-android34-clang` 链接 Rust Android 提取器。
 - APK 当前只打包 `arm64-v8a`。
@@ -50,8 +51,14 @@
 - Android 7–9/API 24–28 将 profile 导出文件写入应用专属外部文件目录（外部存储不可用时写入内部文件目录），再通过 AndroidX `FileProvider` 暴露。API 29 及以上继续返回现有 MediaStore URI。
 - 在 Manifest 中声明不可导出的 FileProvider，仅授予明确的临时读取权限，并限制可暴露的目录。
 
-### 3.4 测试
+### 3.4 SoC 识别
 
+- 优先使用 API 31 标准属性 `ro.soc.manufacturer` / `ro.soc.model`。
+- 在标准属性缺失时，回退读取 `ro.hardware.chipname`、`ro.chipname`、`ro.vendor.mediatek.platform`、`ro.mediatek.platform`、`ro.board.platform` 和 `ro.product.board`；只将格式可确认的 MediaTek 平台编号格式化为 `MediaTek MTxxxx`，不把任意 board/hardware 代号当作芯片型号。
+
+### 3.5 测试
+
+- 增加纯单元测试覆盖标准属性优先级、旧式 MediaTek 属性、厂商属性命名空间和未知值。
 - 增加 Robolectric 测试，覆盖 API 24 调试日志回退路径和 FileProvider 导出路径。
 - 在当前 Robolectric 环境允许的范围内，增加或保留 API 29 以上 MediaStore 分支测试。
 - 不修改原生漏洞利用实现和内核 profile。
@@ -71,7 +78,8 @@
 9. `.github/workflows/build.yml`
 10. `app/src/main/AndroidManifest.xml`
 11. 新增 `app/src/main/res/xml/file_paths.xml`
-12. 新增测试文件，放在 `app/src/test/kotlin/org/lsposed/lsprivilege/data/`
+12. 新增 `app/src/main/kotlin/org/lsposed/lsprivilege/data/SocNameResolver.kt`
+13. 新增测试文件，放在 `app/src/test/kotlin/org/lsposed/lsprivilege/data/`，包括 `SocNameResolverTest.kt`
 
 完成验证后可以补充一条最低系统要求说明，但不会修改受支持内核/设备清单。
 
@@ -115,12 +123,13 @@
 
 只有完成 Android 7 设备门禁后，才能宣称完整支持 Android 7。若没有 API 24 模拟器/真机可用，结果只能表述为构建层面的兼容性。
 
-## 9. 构建发现与修正记录
+## 9. 构建与设备发现记录
 
 - 首次 GitHub Actions：`Build` 工作流运行 `46715103285`。
 - `Test extractor` 与 `Build LSPrivilege binary` 均通过；APK 资源处理失败于 `:app:processReleaseResources`。
 - 失败原因：`mipmap-anydpi/ic_launcher.xml` 在 API 24 最低版本下声明了 API 26 才支持的 `<adaptive-icon>`。
 - 修正：自适应图标限定至 `mipmap-anydpi-v26/`，并为 API 24–25 添加传统图标回退。该问题属于资源限定符缺失，不涉及 Kotlin、NDK 或 native 代码。
+- 设备反馈：Android 7 设备启动后 SoC 显示 `unknown`。排查发现当前实现只读 API 31 标准属性；新增旧式 MediaTek 属性回退，并用单元测试覆盖。
 
 ## 8. 明确保留（不在本批次修改）
 
