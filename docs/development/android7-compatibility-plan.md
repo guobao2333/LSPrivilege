@@ -1,6 +1,6 @@
 # Android 7 compatibility plan
 
-- Status: proposal; implementation has not started
+- Status: approved; implementation in progress
 - Date: 2026-12-02
 - Base branch: `main`
 - Base commit: `99514018f125fed15fa3c1c6b88d1900a32940b8`
@@ -29,7 +29,7 @@ The initial target remains arm64-v8a. Android 5/API 21 and 32-bit ARM are explic
 - Change app `minSdk` from 31 to 24.
 - Keep `compileSdk` and `targetSdk` unchanged.
 - Set the C++ NDK target API to 24 in `src/Makefile`.
-- Set the Rust extractor's NDK clang wrapper to API 24 in the root `build.gradle.kts`.
+- Set the Rust extractor's NDK clang wrapper to API 24 in both the root `build.gradle.kts` and `.github/workflows/build.yml`.
 - Keep the shipped ABI as arm64-v8a. Do not imply support for 32-bit-only devices.
 
 ### 3.2 System bars
@@ -40,7 +40,7 @@ The initial target remains arm64-v8a. Android 5/API 21 and 32-bit ARM are explic
 
 ### 3.3 Storage compatibility
 
-- Isolate API-29 `MediaStore.Downloads` calls in a helper annotated for API 29 and call it only when `SDK_INT >= 29`.
+- Isolate API-29 `MediaStore.Downloads` calls in `MediaStoreCompat` and call them only when `SDK_INT >= 29`.
 - Keep the current MediaStore implementation unchanged on API 29+.
 - For API 24–28, store debug logs and sidecars in the app-specific external files directory. This avoids introducing a broad legacy storage permission just for optional diagnostics and gives the native process a real filesystem path.
 - For API 24–28, export profile documents into app-specific external files (or internal files when external storage is unavailable) and expose them through AndroidX `FileProvider`. Keep the current MediaStore URI path on API 29+.
@@ -59,14 +59,15 @@ Expected implementation scope:
 1. `app/build.gradle.kts`
 2. `src/Makefile`
 3. `build.gradle.kts`
-4. `app/src/main/kotlin/org/lsposed/lsprivilege/ui/MainActivity.kt`
-5. `app/src/main/res/values/themes.xml`
-6. `app/src/main/kotlin/org/lsposed/lsprivilege/data/DebugAttackLog.kt`
-7. `app/src/main/kotlin/org/lsposed/lsprivilege/data/AndroidLSPrivilegeRepository.kt`
-8. New `app/src/main/kotlin/org/lsposed/lsprivilege/data/Api29Storage.kt`
-9. `app/src/main/AndroidManifest.xml`
-10. New `app/src/main/res/xml/file_paths.xml`
-11. New API-compatibility unit tests under `app/src/test/kotlin/org/lsposed/lsprivilege/data/`
+4. `.github/workflows/build.yml`
+5. `app/src/main/kotlin/org/lsposed/lsprivilege/ui/MainActivity.kt`
+6. `app/src/main/res/values/themes.xml`
+7. `app/src/main/kotlin/org/lsposed/lsprivilege/data/DebugAttackLog.kt`
+8. `app/src/main/kotlin/org/lsposed/lsprivilege/data/AndroidLSPrivilegeRepository.kt`
+9. New `app/src/main/kotlin/org/lsposed/lsprivilege/data/MediaStoreCompat.kt`
+10. `app/src/main/AndroidManifest.xml`
+11. New `app/src/main/res/xml/file_paths.xml`
+12. New API-compatibility unit tests under `app/src/test/kotlin/org/lsposed/lsprivilege/data/`
 
 This batch may add a narrowly scoped README requirement note after verification, but it will not update the supported-kernel/device list.
 
@@ -100,6 +101,7 @@ This batch may add a narrowly scoped README requirement note after verification,
 | `./gradlew :app:assembleRelease` | Pass |
 | `./gradlew :app:testDebugUnitTest` | Pass, including API 24 fallback tests |
 | `./gradlew exportKernelProfiles` | Pass; generated profile output unchanged |
+| GitHub Actions Android extractor linker | Uses API 24 wrapper |
 | `make -C src native-host-tests` | Pass |
 | `make -C src lsprivilege` with API 24 | Pass, zero new warnings |
 | `make -C src lint-tidy` with API 24 | Zero findings |

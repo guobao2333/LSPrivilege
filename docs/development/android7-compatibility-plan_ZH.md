@@ -1,6 +1,6 @@
 # Android 7 兼容性改造计划
 
-- 状态：提案；尚未开始实现
+- 状态：已批准；实施中
 - 日期：2026-12-02
 - 基线分支：`main`
 - 基线提交：`99514018f125fed15fa3c1c6b88d1900a32940b8`
@@ -29,7 +29,7 @@
 - 将 App 的 `minSdk` 从 31 改为 24。
 - 保持 `compileSdk` 和 `targetSdk` 不变。
 - 将 `src/Makefile` 的 C++ NDK target API 改为 24。
-- 将根目录 `build.gradle.kts` 中 Rust 提取器使用的 NDK clang wrapper 改为 API 24。
+- 将根目录 `build.gradle.kts` 和 `.github/workflows/build.yml` 中 Rust 提取器使用的 NDK clang wrapper 均改为 API 24。
 - 保持仅打包 arm64-v8a，不暗示支持仅有 32 位 ABI 的设备。
 
 ### 3.2 系统栏
@@ -40,7 +40,7 @@
 
 ### 3.3 存储兼容
 
-- 将 API 29 的 `MediaStore.Downloads` 调用隔离到标注 API 29 的辅助类中，且只在 `SDK_INT >= 29` 时调用。
+- 将 API 29 的 `MediaStore.Downloads` 调用隔离到 `MediaStoreCompat`，并仅在 `SDK_INT >= 29` 时调用。
 - Android 10/API 29 及以上继续使用现有 MediaStore 实现。
 - Android 7–9/API 24–28 将调试日志与 sidecar 文件写入应用专属外部文件目录。这样无需仅为可选诊断功能引入宽泛的旧式存储权限，同时仍能给原生程序提供真实文件系统路径。
 - Android 7–9/API 24–28 将 profile 导出文件写入应用专属外部文件目录（外部存储不可用时写入内部文件目录），再通过 AndroidX `FileProvider` 暴露。API 29 及以上继续返回现有 MediaStore URI。
@@ -63,10 +63,11 @@
 5. `app/src/main/res/values/themes.xml`
 6. `app/src/main/kotlin/org/lsposed/lsprivilege/data/DebugAttackLog.kt`
 7. `app/src/main/kotlin/org/lsposed/lsprivilege/data/AndroidLSPrivilegeRepository.kt`
-8. 新增 `app/src/main/kotlin/org/lsposed/lsprivilege/data/Api29Storage.kt`
-9. `app/src/main/AndroidManifest.xml`
-10. 新增 `app/src/main/res/xml/file_paths.xml`
-11. 新增测试文件，放在 `app/src/test/kotlin/org/lsposed/lsprivilege/data/`
+8. 新增 `app/src/main/kotlin/org/lsposed/lsprivilege/data/MediaStoreCompat.kt`
+9. `.github/workflows/build.yml`
+10. `app/src/main/AndroidManifest.xml`
+11. 新增 `app/src/main/res/xml/file_paths.xml`
+12. 新增测试文件，放在 `app/src/test/kotlin/org/lsposed/lsprivilege/data/`
 
 完成验证后可以补充一条最低系统要求说明，但不会修改受支持内核/设备清单。
 
@@ -100,6 +101,7 @@
 | `./gradlew :app:assembleRelease` | 通过 |
 | `./gradlew :app:testDebugUnitTest` | 通过，包含 API 24 回退测试 |
 | `./gradlew exportKernelProfiles` | 通过，生成的 profile 内容不变 |
+| GitHub Actions Android 提取器构建配置 | 使用 API 24 linker wrapper |
 | `make -C src native-host-tests` | 通过 |
 | API 24 的 `make -C src lsprivilege` | 通过，无新增告警 |
 | API 24 的 `make -C src lint-tidy` | 零 findings |
