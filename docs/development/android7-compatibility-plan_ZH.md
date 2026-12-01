@@ -16,6 +16,7 @@
 ## 2. 当前限制
 
 - `app/build.gradle.kts` 当前声明 `minSdk = 31`。
+- Launcher 自适应图标原先位于无版本限定的 `mipmap-anydpi/`，而该资源类型要求 API 26。
 - 应用直接调用了 API 30 的 `WindowInsetsController`。
 - 应用直接调用了 API 29 的 `MediaStore.Downloads` 和 `MediaStore.MediaColumns.RELATIVE_PATH`。
 - `src/Makefile` 当前使用 Android API 35 构建 C++ 原生可执行程序。
@@ -36,6 +37,7 @@
 ### 3.2 系统栏
 
 - 将 `MainActivity.kt` 中直接调用的 `WindowInsetsController` 替换为 AndroidX `WindowCompat` / `WindowInsetsControllerCompat`。
+- 将自适应图标移动至 `mipmap-anydpi-v26/`，并在 `mipmap-anydpi/` 提供由现有矢量前景和背景色组成的传统图标回退。
 - 从未限定版本的基础主题中移除仅 API 26 引入的 `android:windowLightNavigationBar`；由兼容控制器在支持的系统版本上设置。
 - 保留较新 Android 版本上的状态栏和导航栏明暗外观。
 
@@ -111,6 +113,13 @@
 | Android 7/API 24 模拟器或真机 | 安装、启动、profile 导入/导出、调试日志回退、直接执行及 Shizuku 可用性/限制 |
 
 只有完成 Android 7 设备门禁后，才能宣称完整支持 Android 7。若没有 API 24 模拟器/真机可用，结果只能表述为构建层面的兼容性。
+
+## 9. 构建发现与修正记录
+
+- 首次 GitHub Actions：`Build` 工作流运行 `46715103285`。
+- `Test extractor` 与 `Build LSPrivilege binary` 均通过；APK 资源处理失败于 `:app:processReleaseResources`。
+- 失败原因：`mipmap-anydpi/ic_launcher.xml` 在 API 24 最低版本下声明了 API 26 才支持的 `<adaptive-icon>`。
+- 修正：自适应图标限定至 `mipmap-anydpi-v26/`，并为 API 24–25 添加传统图标回退。该问题属于资源限定符缺失，不涉及 Kotlin、NDK 或 native 代码。
 
 ## 8. 明确保留（不在本批次修改）
 

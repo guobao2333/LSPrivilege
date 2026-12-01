@@ -16,6 +16,7 @@ The initial target remains arm64-v8a. Android 5/API 21 and 32-bit ARM are explic
 ## 2. Current constraints
 
 - `app/build.gradle.kts` currently declares `minSdk = 31`.
+- The adaptive launcher icon was previously placed in unqualified `mipmap-anydpi/`, although this resource type requires API 26.
 - The app directly references `WindowInsetsController` (API 30).
 - The app directly references `MediaStore.Downloads` and `MediaStore.MediaColumns.RELATIVE_PATH` (API 29).
 - The C++ native executable is built with Android API 35 by `src/Makefile`.
@@ -36,6 +37,7 @@ The initial target remains arm64-v8a. Android 5/API 21 and 32-bit ARM are explic
 ### 3.2 System bars
 
 - Replace direct `WindowInsetsController` usage in `MainActivity.kt` with AndroidX `WindowCompat` / `WindowInsetsControllerCompat`.
+- Move the adaptive icon to `mipmap-anydpi-v26/` and provide a legacy icon fallback in `mipmap-anydpi/`, composed from the existing vector foreground and background color.
 - Remove the API-26-only `android:windowLightNavigationBar` item from the unqualified base theme; the compatibility controller will apply it on supported OS versions.
 - Preserve the existing light-status/navigation appearance on newer Android versions.
 
@@ -62,7 +64,9 @@ Expected implementation scope:
 3. `build.gradle.kts`
 4. `.github/workflows/build.yml`
 5. `app/src/main/kotlin/org/lsposed/lsprivilege/ui/MainActivity.kt`
-6. `app/src/main/res/values/themes.xml`
+6. `app/src/main/res/mipmap-anydpi/ic_launcher.xml`
+7. New `app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml`
+8. `app/src/main/res/values/themes.xml`
 7. `app/src/main/kotlin/org/lsposed/lsprivilege/data/DebugAttackLog.kt`
 8. `app/src/main/kotlin/org/lsposed/lsprivilege/data/AndroidLSPrivilegeRepository.kt`
 9. New `app/src/main/kotlin/org/lsposed/lsprivilege/data/MediaStoreCompat.kt`
@@ -111,6 +115,13 @@ This batch may add a narrowly scoped README requirement note after verification,
 | Android 7/API 24 emulator/device | Install, launch, profile import/export, debug log fallback, direct execution and Shizuku availability/limitations |
 
 The Android 7 device gate is required before stating that Android 7 is fully supported. If no API 24 device/emulator is available, report the result as build-level compatibility only.
+
+## 9. Build findings and correction record
+
+- First GitHub Actions run: `Build`, run `46715103285`.
+- `Test extractor` and `Build LSPrivilege binary` passed; APK resource processing failed at `:app:processReleaseResources`.
+- Cause: `mipmap-anydpi/ic_launcher.xml` declared `<adaptive-icon>` without an API-26 resource qualifier while the minimum SDK is API 24.
+- Correction: constrain the adaptive icon to `mipmap-anydpi-v26/` and add a legacy icon fallback for API 24–25. This is a resource-qualifier issue, not a Kotlin, NDK, or native-code failure.
 
 ## 8. Explicit preservation (out of scope)
 
