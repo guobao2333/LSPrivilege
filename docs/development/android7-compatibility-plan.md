@@ -31,6 +31,7 @@ The initial target remains arm64-v8a. Android 5/API 21 and 32-bit ARM are explic
 - Change app `minSdk` from 31 to 24.
 - Keep `compileSdk` and `targetSdk` unchanged.
 - Set the C++ NDK target API to 24 in `src/Makefile`.
+- Include `compat/android7` in the Build workflow's push trigger so the dedicated compatibility branch can be verified directly; the pre-release job remains restricted to `main`.
 - Set the Rust extractor's NDK clang wrapper to API 24 in both the root `build.gradle.kts` and `.github/workflows/build.yml`.
 - Keep the shipped ABI as arm64-v8a. Do not imply support for 32-bit-only devices.
 

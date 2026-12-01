@@ -31,6 +31,7 @@
 - 将 App 的 `minSdk` 从 31 改为 24。
 - 保持 `compileSdk` 和 `targetSdk` 不变。
 - 将 `src/Makefile` 的 C++ NDK target API 改为 24。
+- 将 `compat/android7` 加入 Build workflow 的 push 触发分支，以便直接验证专用兼容分支；预发布任务仍仅允许在 `main` 上执行。
 - 将根目录 `build.gradle.kts` 和 `.github/workflows/build.yml` 中 Rust 提取器使用的 NDK clang wrapper 均改为 API 24。
 - 保持仅打包 arm64-v8a，不暗示支持仅有 32 位 ABI 的设备。
 
