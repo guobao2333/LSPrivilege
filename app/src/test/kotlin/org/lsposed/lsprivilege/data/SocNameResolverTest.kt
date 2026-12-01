@@ -19,14 +19,14 @@ class SocNameResolverTest {
     fun `legacy MediaTek platform property is used on older Android`() {
         val values = mapOf("ro.mediatek.platform" to "MT6897")
 
-        assertEquals("MediaTek MT6897", SocNameResolver.resolve { values[it].orEmpty() })
+        assertEquals("MTK MT6897", SocNameResolver.resolve { values[it].orEmpty() })
     }
 
     @Test
     fun `vendor namespace and MTK prefix are normalized`() {
         val values = mapOf("ro.vendor.mediatek.platform" to "mtk6885")
 
-        assertEquals("MediaTek MT6885", SocNameResolver.resolve { values[it].orEmpty() })
+        assertEquals("MTK MT6885", SocNameResolver.resolve { values[it].orEmpty() })
     }
 
     @Test
@@ -34,7 +34,7 @@ class SocNameResolverTest {
         val mtk = mapOf("ro.board.platform" to "mt6765")
         val generic = mapOf("ro.board.platform" to "kona")
 
-        assertEquals("MediaTek MT6765", SocNameResolver.resolve { mtk[it].orEmpty() })
+        assertEquals("MTK MT6765", SocNameResolver.resolve { mtk[it].orEmpty() })
         assertEquals("unknown", SocNameResolver.resolve { generic[it].orEmpty() })
     }
 

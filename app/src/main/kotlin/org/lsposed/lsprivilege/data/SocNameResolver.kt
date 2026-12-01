@@ -30,7 +30,7 @@ internal object SocNameResolver {
     private fun formatMediaTekPlatform(value: String): String? {
         val normalized = value.trim().uppercase(Locale.ROOT)
         val match = mediaTekPlatformPattern.matchEntire(normalized) ?: return null
-        return "MediaTek MT${match.groupValues[1]}"
+        return "MTK MT${match.groupValues[1]}"
     }
 
     private fun validName(value: String?): String? =
