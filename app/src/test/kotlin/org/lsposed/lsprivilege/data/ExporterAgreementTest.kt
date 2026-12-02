@@ -62,10 +62,49 @@ class ExporterAgreementTest {
             for (release in expected) {
                 val appBytes = controller.nativeDocument(controller.load(release, pair))
                 assertNotNull("$release: app has no native document", appBytes)
+                val appDocumentBytes = requireNotNull(appBytes)
+                val exporterBytes = File(exporterDir, "$release.bin").readBytes()
+                val appDocument = requireNotNull(NativeProfileDocument.fromBinary(appDocumentBytes))
+                val exportedDocument = requireNotNull(NativeProfileDocument.fromBinary(exporterBytes))
+                val differences = buildList {
+                    if (appDocument.kernelMajor != exportedDocument.kernelMajor) {
+                        add("kernelMajor app=${appDocument.kernelMajor} exporter=${exportedDocument.kernelMajor}")
+                    }
+                    if (appDocument.taskStruct != exportedDocument.taskStruct) {
+                        add("taskStruct app=${appDocument.taskStruct} exporter=${exportedDocument.taskStruct}")
+                    }
+                    if (appDocument.cred != exportedDocument.cred) {
+                        add("cred app=${appDocument.cred} exporter=${exportedDocument.cred}")
+                    }
+                    if (appDocument.kernelOffset != exportedDocument.kernelOffset) {
+                        add("kernelOffset app=${appDocument.kernelOffset} exporter=${exportedDocument.kernelOffset}")
+                    }
+                    if (appDocument.execution != exportedDocument.execution) {
+                        add("execution app=${appDocument.execution} exporter=${exportedDocument.execution}")
+                    }
+                    if (appDocument.routeConfig != exportedDocument.routeConfig) {
+                        add("routeConfig app=${appDocument.routeConfig} exporter=${exportedDocument.routeConfig}")
+                    }
+                    if (appDocument.kernelPhysLoad != exportedDocument.kernelPhysLoad) {
+                        add("kernelPhysLoad app=${appDocument.kernelPhysLoad} exporter=${exportedDocument.kernelPhysLoad}")
+                    }
+                    if (appDocument.kernelPhysOffset != exportedDocument.kernelPhysOffset) {
+                        add("kernelPhysOffset app=${appDocument.kernelPhysOffset} exporter=${exportedDocument.kernelPhysOffset}")
+                    }
+                    if (appDocument.kernelsnitchCollisions != exportedDocument.kernelsnitchCollisions) {
+                        add("kernelsnitchCollisions app=${appDocument.kernelsnitchCollisions} exporter=${exportedDocument.kernelsnitchCollisions}")
+                    }
+                    if (appDocument.mmStructSz != exportedDocument.mmStructSz) {
+                        add("mmStructSz app=${appDocument.mmStructSz} exporter=${exportedDocument.mmStructSz}")
+                    }
+                }
+                if (differences.isNotEmpty()) {
+                    error("$release: decoded native profile differs: ${differences.joinToString("; ")}")
+                }
                 assertArrayEquals(
                     "$release: exporter differs from the app",
-                    appBytes,
-                    File(exporterDir, "$release.bin").readBytes(),
+                    appDocumentBytes,
+                    exporterBytes,
                 )
             }
         } finally {
