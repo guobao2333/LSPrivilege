@@ -6,6 +6,7 @@ on:
       - "**.md"
     branches:
       - main
+      - audit/profile-tests-baseline
   pull_request:
     branches:
       - main
@@ -54,6 +55,28 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+
+      - name: Run full app unit tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace
+
+      - name: Report full app unit test failures
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob
+          import xml.etree.ElementTree as ET
+
+          failures = 0
+          for path in glob.glob("build/app/test-results/testDebugUnitTest/TEST-*.xml"):
+              root = ET.parse(path).getroot()
+              for case in root.findall("testcase"):
+                  for result in list(case.findall("failure")) + list(case.findall("error")):
+                      failures += 1
+                      print(f"FAILED: {case.get('classname')}.{case.get('name')}")
+                      print(result.get("message", ""))
+                      print(result.text or "")
+          print(f"Full test failures: {failures}")
+          PY
 
       - name: Cache ONDK
         id: ondk-cache
