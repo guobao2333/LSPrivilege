@@ -6,7 +6,6 @@ on:
       - "**.md"
     branches:
       - main
-      - compat/android7
   pull_request:
     branches:
       - main
